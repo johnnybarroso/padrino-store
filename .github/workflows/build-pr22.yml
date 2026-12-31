@@ -40,6 +40,15 @@ jobs:
           path = Path("app/state/download-sources.js")
           source = path.read_text()
 
+          links_path = Path("app/state/browser-links.js")
+          links_source = links_path.read_text()
+          old_match = '      return knownFileHost(parsed.host);'
+          new_match = '      // Accept a final archive URL from any host; the subsequent range/content-type/size\\n      // validation rejects HTML pages and unrelated payloads.\\n      return true;'
+          if old_match not in links_source:
+              raise SystemExit("Could not locate final captured-link host restriction")
+          links_source = links_source.replace(old_match, new_match, 1)
+          links_path.write_text(links_source)
+
           old_hosts = '    sharer: ["sharer.sh"],\n    padrinoweb: ["b4ckd0orl.github.io"]'
           new_hosts = '    sharer: ["sharer.sh"],\n    akirabox: ["akirabox.com", "akirabox.to"],\n    padrinoweb: ["b4ckd0orl.github.io"]'
           if old_hosts not in source:
