@@ -49,6 +49,10 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r ps5-react/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
+      - name: Install framework JavaScript dependencies
+        working-directory: source/ps5-react
+        run: npm install --no-audit --no-fund
+
       - name: Run app tests
         working-directory: source
         run: node --test "app/**/*.test.mjs"
