@@ -31,6 +31,37 @@ jobs:
           git rev-parse HEAD
           test "$(git rev-parse HEAD)" = "c1783f25f5f55064a06ac16c34f059e712d1f7f1"
 
+      - name: Restore AkiraBox browser-capture routing
+        working-directory: source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("app/state/download-sources.js")
+          source = path.read_text()
+
+          old_hosts = '    sharer: ["sharer.sh"],\n    padrinoweb: ["b4ckd0orl.github.io"]'
+          new_hosts = '    sharer: ["sharer.sh"],\n    akirabox: ["akirabox.com", "akirabox.to"],\n    padrinoweb: ["b4ckd0orl.github.io"]'
+          if old_hosts not in source:
+              raise SystemExit("Could not locate provider registry insertion point")
+          source = source.replace(old_hosts, new_hosts, 1)
+
+          old_gated = 'new Set(["browser", "datanodes", "buzzheavier", "vikingfile"])'
+          new_gated = 'new Set(["browser", "datanodes", "buzzheavier", "vikingfile", "akirabox"])'
+          if old_gated not in source:
+              raise SystemExit("Could not locate Debrid browser-gated host set")
+          source = source.replace(old_gated, new_gated, 1)
+
+          old_route = '      if (kind === "browser" || kind === "datanodes" || kind === "buzzheavier") throw new BrowserRequired(url);'
+          new_route = '      if (kind === "browser" || kind === "datanodes" || kind === "buzzheavier" || kind === "akirabox") throw new BrowserRequired(url);'
+          if old_route not in source:
+              raise SystemExit("Could not locate browser fallback routing")
+          source = source.replace(old_route, new_route, 1)
+
+          path.write_text(source)
+          print("AkiraBox is now classified as browser-gated; its existing browser link capture path will run.")
+          PY
+
       - name: Install PS5 toolchain
         run: |
           sudo apt-get update
