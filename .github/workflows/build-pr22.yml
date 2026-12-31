@@ -58,8 +58,14 @@ jobs:
               raise SystemExit("Could not locate browser fallback routing")
           source = source.replace(old_route, new_route, 1)
 
+          old_fallback = '    if (release.requiresBrowser || release.source?.startsWith("pegasus")) return "browser";\n    return "direct";'
+          new_fallback = '    if (release.requiresBrowser || release.source?.startsWith("pegasus")) return "browser";\n    // Any non-direct host page must use the console browser. Keep explicit direct URLs above;\n    // this fallback makes new and unlisted hosts use the same passive capture flow automatically.\n    return "browser";'
+          if old_fallback not in source:
+              raise SystemExit("Could not locate generic source-kind fallback")
+          source = source.replace(old_fallback, new_fallback, 1)
+
           path.write_text(source)
-          print("AkiraBox is now classified as browser-gated; its existing browser link capture path will run.")
+          print("AkiraBox and all unlisted host pages now use the shared passive browser-capture flow.")
           PY
 
       - name: Install PS5 toolchain
