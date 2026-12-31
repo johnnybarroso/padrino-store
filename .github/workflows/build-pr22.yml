@@ -92,7 +92,7 @@ jobs:
 
       - name: Run app tests
         working-directory: source
-        run: node --test "app/**/*.test.mjs"
+        run: node --test --test-concurrency=1 "app/**/*.test.mjs"
 
       - name: Build PS5 application
         working-directory: source/ps5-react
